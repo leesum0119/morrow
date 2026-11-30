@@ -1,6 +1,6 @@
 import { MaterialIcons } from "@expo/vector-icons";
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, View, type ViewStyle } from "react-native";
+import { Platform, Pressable, StyleSheet, Text, View, type ViewStyle } from "react-native";
 
 import { useLingoPalette } from "@/components/lingo-ui";
 import type { Language } from "@/constants/learning-data";
@@ -34,7 +34,7 @@ export function SpeakButton({
   const foreground =
     tone === "onPurple" ? "#FFFFFF" : tone === "ghost" ? colors.purple : colors.purple;
   const background = tone === "onPurple" ? "#FFFFFF2E" : tone === "ghost" ? "transparent" : colors.lavender;
-  const visibleLabel = unsupported ? "소리 미지원" : label;
+  const visibleLabel = unsupported ? (Platform.OS === "web" ? "소리 미지원" : "발음은 웹에서") : label;
   const accessibilityLabel = `${getSpeechLanguageLabel(language)} 발음 듣기`;
 
   return (
@@ -42,6 +42,7 @@ export function SpeakButton({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}
+        accessibilityHint={unsupported ? "이 기기에서는 웹 버전에서 발음을 들을 수 있어요" : undefined}
         onPress={() => {
           const started = speakText(text, language, rate);
           setUnsupported(!started);

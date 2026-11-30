@@ -8,6 +8,7 @@ import { ScreenContainer } from "@/components/screen-container";
 import { LEVELS, levelMeta, type Language, type LevelId } from "@/constants/learning-data";
 import { getStreak, getTotalMinutes } from "@/lib/learning-stats";
 import { useLearning } from "@/lib/learning-store";
+import { isSupabaseConfigured } from "@/lib/supabase";
 import { type ThemeMode, useThemeContext } from "@/lib/theme-provider";
 
 const themeOptions: { mode: ThemeMode; label: string; description: string; icon: keyof typeof MaterialIcons.glyphMap }[] = [
@@ -17,11 +18,28 @@ const themeOptions: { mode: ThemeMode; label: string; description: string; icon:
 ];
 
 export default function SettingsScreen() {
-  const { state, profile, levels, setName, setLevel, resetProgress } = useLearning();
+  const {
+    state,
+    profile,
+    levels,
+    setName,
+    setLevel,
+    resetProgress,
+    authUser,
+    isLoggedIn,
+    authLoading,
+    syncStatus,
+    syncMessage,
+    signOut,
+    syncNow,
+  } = useLearning();
   const { themeMode, colorScheme, setThemeMode } = useThemeContext();
   const [nameInput, setNameInput] = useState(profile.name || "");
   const [savedNotice, setSavedNotice] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [confirmSignOut, setConfirmSignOut] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+  const cloudConfigured = isSupabaseConfigured();
 
   const displayName = profile.name.trim() || "학습자";
   const initial = displayName.slice(0, 1).toUpperCase();
@@ -42,6 +60,33 @@ export default function SettingsScreen() {
     resetProgress();
     setConfirmReset(false);
   };
+
+  const handleSignOut = async () => {
+    if (!confirmSignOut) {
+      setConfirmSignOut(true);
+      setTimeout(() => setConfirmSignOut(false), 4000);
+      return;
+    }
+    setSigningOut(true);
+    try {
+      await signOut();
+    } finally {
+      setSigningOut(false);
+      setConfirmSignOut(false);
+    }
+  };
+
+  const syncLabel = !isLoggedIn
+    ? cloudConfigured
+      ? "로그인하면 서버에도 저장돼요"
+      : "이 기기에만 저장 중"
+    : syncStatus === "syncing"
+      ? "서버에 저장하는 중…"
+      : syncStatus === "error"
+        ? (syncMessage ?? "서버 저장에 실패했어요")
+        : syncStatus === "synced"
+          ? "서버와 동기화됨"
+          : "서버 연결 대기 중";
 
   const renderLevelPicker = (lang: Language, label: string, flag: string) => (
     <View style={styles.levelBlock}>
@@ -88,10 +133,66 @@ export default function SettingsScreen() {
           <View style={styles.accountCopy}>
             <Text style={styles.accountName}>{displayName}님</Text>
             <Text style={styles.accountEmail}>
-              연속 {streak}일 · 누적 {totalMinutes}분 · 기기 자동 저장 중
+              연속 {streak}일 · 누적 {totalMinutes}분 · {isLoggedIn ? "계정에 저장 중" : "기기 자동 저장 중"}
             </Text>
           </View>
           <MaterialIcons name="verified" size={22} color={palette.mintDark} />
+        </View>
+
+        <Text style={styles.sectionTitle}>계정 · 동기화</Text>
+        <View style={styles.profileCard}>
+          {authLoading ? (
+            <Text style={styles.syncHint}>로그인 상태를 확인하고 있어요…</Text>
+          ) : isLoggedIn ? (
+            <>
+              <View style={styles.accountRow}>
+                <View style={styles.syncIcon}>
+                  <MaterialIcons
+                    name={syncStatus === "error" ? "cloud-off" : syncStatus === "syncing" ? "cloud-sync" : "cloud-done"}
+                    size={19}
+                    color={syncStatus === "error" ? palette.coralDark : palette.purple}
+                  />
+                </View>
+                <View style={styles.accountCopy}>
+                  <Text style={styles.accountEmailText}>{authUser?.email ?? "이메일 계정으로 로그인됨"}</Text>
+                  <Text style={styles.syncHint}>{syncLabel}</Text>
+                </View>
+              </View>
+              {syncStatus === "error" ? (
+                <Pressable onPress={() => void syncNow()} style={styles.syncRetryButton}>
+                  <MaterialIcons name="refresh" size={16} color={palette.purple} />
+                  <Text style={styles.syncRetryText}>다시 동기화</Text>
+                </Pressable>
+              ) : null}
+              <Pressable
+                onPress={() => void handleSignOut()}
+                disabled={signingOut}
+                style={[styles.signOutButton, confirmSignOut && styles.signOutButtonArmed]}
+              >
+                <MaterialIcons name="logout" size={17} color={confirmSignOut ? "#FFFFFF" : palette.coralDark} />
+                <Text style={[styles.signOutText, confirmSignOut && styles.signOutTextArmed]}>
+                  {signingOut ? "로그아웃 중…" : confirmSignOut ? "한 번 더 누르면 로그아웃돼요" : "로그아웃"}
+                </Text>
+              </Pressable>
+              <Text style={styles.syncHint}>
+                학습 기록은 이 기기에도 남아 있어요. 로그아웃해도 게스트 기록으로 이어집니다.
+              </Text>
+            </>
+          ) : cloudConfigured ? (
+            <>
+              <Text style={styles.syncHint}>이메일로 로그인하면 진도·연속 학습일이 서버에 저장되고, 다른 기기에서도 이어서 학습할 수 있어요.</Text>
+              <PrimaryButton
+                label="이메일로 로그인 / 회원가입"
+                icon="login"
+                onPress={() => router.push("/login")}
+                style={styles.accountLoginButton}
+              />
+            </>
+          ) : (
+            <Text style={styles.syncHint}>
+              서버 로그인은 Supabase 설정 뒤에 켜져요. 지금은 학습 기록이 이 기기에만 저장되고 있어요.
+            </Text>
+          )}
         </View>
 
         <Text style={styles.sectionTitle}>내 프로필</Text>
@@ -179,6 +280,17 @@ const styles = StyleSheet.create({
   accountCopy: { flex: 1 },
   accountName: { color: palette.ink, fontSize: 15, fontWeight: "900" },
   accountEmail: { color: palette.muted, fontSize: 12, fontWeight: "600", marginTop: 4 },
+  accountRow: { flexDirection: "row", alignItems: "center", gap: 10 },
+  syncIcon: { width: 38, height: 38, borderRadius: 13, backgroundColor: palette.lavender, alignItems: "center", justifyContent: "center" },
+  accountEmailText: { color: palette.ink, fontSize: 14, fontWeight: "900" },
+  syncHint: { color: palette.muted, fontSize: 11, lineHeight: 16, fontWeight: "600", marginTop: 4 },
+  accountLoginButton: { marginTop: 14 },
+  syncRetryButton: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, alignSelf: "flex-start", marginTop: 12, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, borderWidth: 1, borderColor: palette.purple, backgroundColor: palette.lavender },
+  syncRetryText: { color: palette.purple, fontSize: 12, fontWeight: "800" },
+  signOutButton: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, marginTop: 14, paddingVertical: 12, borderRadius: 14, borderWidth: 1, borderColor: palette.coral, backgroundColor: palette.background },
+  signOutButtonArmed: { backgroundColor: palette.coralDark, borderColor: palette.coralDark },
+  signOutText: { color: palette.coralDark, fontSize: 13, fontWeight: "800" },
+  signOutTextArmed: { color: "#FFFFFF" },
   sectionTitle: { color: palette.ink, fontSize: 16, fontWeight: "900", marginTop: 26, marginBottom: 10 },
   profileCard: { backgroundColor: palette.paper, borderWidth: 1, borderColor: palette.line, borderRadius: 21, padding: 16 },
   fieldLabel: { color: palette.ink, fontSize: 13, fontWeight: "800", marginBottom: 8 },

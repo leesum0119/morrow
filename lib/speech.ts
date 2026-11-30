@@ -1,9 +1,10 @@
 /**
  * Pronunciation playback.
  *
- * The app ships without a native TTS package, so the web build uses the browser's
- * built-in Web Speech API. Native builds simply report "unsupported" and the UI
- * hides/blurs the button instead of throwing.
+ * Web uses the browser's built-in Web Speech API. The native app has no TTS engine bundled
+ * (no `expo-speech`), so it can play a TTS audio URL through `expo-audio` when
+ * `EXPO_PUBLIC_TTS_ENDPOINT` is configured. Without that setting the button reports that
+ * pronunciation is only available on the web instead of throwing.
  */
 import { Platform } from "react-native";
 
@@ -18,6 +19,12 @@ export const SPEECH_RATES = {
   normal: 0.9,
   slow: 0.55,
 } as const;
+
+/** Shown when the current platform cannot speak at all. */
+export const SPEECH_UNSUPPORTED_NOTE =
+  "이 기기에서는 발음을 들을 수 없어요. 웹 버전(morrow-ibzu.vercel.app)에서 들어보세요.";
+
+const TTS_ENDPOINT = (process.env.EXPO_PUBLIC_TTS_ENDPOINT ?? "").trim();
 
 type SpeechVoiceLike = {
   name: string;
@@ -51,8 +58,20 @@ type SpeechWindow = {
   SpeechSynthesisUtterance?: UtteranceConstructor;
 };
 
+/** Only the expo-audio surface this module touches. */
+type AudioPlayerLike = {
+  volume?: number;
+  playbackRate?: number;
+  play?: () => void;
+  pause?: () => void;
+  seekTo?: (seconds: number) => unknown;
+  remove?: () => void;
+  release?: () => void;
+};
+
 // Chrome can garbage-collect an utterance that is still queued, which cuts the audio.
 let currentUtterance: SpeechUtteranceLike | null = null;
+let currentNativePlayer: AudioPlayerLike | null = null;
 
 function getSpeechWindow(): SpeechWindow | null {
   if (Platform.OS !== "web" || typeof window === "undefined") return null;
@@ -60,8 +79,14 @@ function getSpeechWindow(): SpeechWindow | null {
 }
 
 export function isSpeechSupported(): boolean {
+  if (Platform.OS !== "web") return TTS_ENDPOINT.length > 0;
   const speechWindow = getSpeechWindow();
   return Boolean(speechWindow?.speechSynthesis && speechWindow?.SpeechSynthesisUtterance);
+}
+
+/** 안내가 필요한 경우에만 문구를 돌려준다(지원되면 null). */
+export function getSpeechSupportHint(): string | null {
+  return isSpeechSupported() ? null : SPEECH_UNSUPPORTED_NOTE;
 }
 
 function pickVoice(synthesis: SpeechSynthesisLike, locale: string): SpeechVoiceLike | null {
@@ -85,6 +110,62 @@ function pickVoice(synthesis: SpeechSynthesisLike, locale: string): SpeechVoiceL
   return sameLanguage.find((voice) => voice.localService) ?? sameLanguage[0];
 }
 
+function buildTtsUrl(phrase: string, language: Language): string | null {
+  if (!TTS_ENDPOINT) return null;
+  const locale = SPEECH_LOCALE[language];
+  const encodedPhrase = encodeURIComponent(phrase);
+  if (TTS_ENDPOINT.includes("{text}") || TTS_ENDPOINT.includes("{lang}")) {
+    return TTS_ENDPOINT.replace(/\{text\}/g, encodedPhrase).replace(/\{lang\}/g, encodeURIComponent(locale));
+  }
+  const separator = TTS_ENDPOINT.includes("?") ? "&" : "?";
+  return `${TTS_ENDPOINT}${separator}lang=${encodeURIComponent(locale)}&text=${encodedPhrase}`;
+}
+
+function releaseNativePlayer(): void {
+  const player = currentNativePlayer;
+  currentNativePlayer = null;
+  if (!player) return;
+  try {
+    player.pause?.();
+  } catch {
+    // Already stopped.
+  }
+  try {
+    const dispose = player.remove ?? player.release;
+    dispose?.call(player);
+  } catch {
+    // Nothing else to release.
+  }
+}
+
+/** Native fallback: play a TTS audio URL through expo-audio, never throwing. */
+function speakOnNative(phrase: string, language: Language, rate: number): boolean {
+  const url = buildTtsUrl(phrase, language);
+  if (!url) return false;
+  try {
+    // Required lazily so the web bundle never initialises the native audio module.
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const audioModule = require("expo-audio") as {
+      createAudioPlayer?: (source: unknown) => AudioPlayerLike | null;
+    };
+    if (typeof audioModule.createAudioPlayer !== "function") return false;
+
+    releaseNativePlayer();
+    const player = audioModule.createAudioPlayer({ uri: url });
+    if (!player) return false;
+
+    player.volume = 1;
+    const speed = Math.min(Math.max(rate, 0.4), 1.4);
+    player.playbackRate = speed;
+    player.play?.();
+    currentNativePlayer = player;
+    return true;
+  } catch {
+    releaseNativePlayer();
+    return false;
+  }
+}
+
 /**
  * Speaks `text` in the requested language.
  * Returns false when the platform cannot speak, so the caller can show a hint.
@@ -92,6 +173,10 @@ function pickVoice(synthesis: SpeechSynthesisLike, locale: string): SpeechVoiceL
 export function speakText(text: string, language: Language, rate: number = SPEECH_RATES.normal): boolean {
   const phrase = text.trim();
   if (!phrase) return false;
+
+  if (Platform.OS !== "web") {
+    return speakOnNative(phrase, language, rate);
+  }
 
   const speechWindow = getSpeechWindow();
   const synthesis = speechWindow?.speechSynthesis;
@@ -124,8 +209,9 @@ export function speakText(text: string, language: Language, rate: number = SPEEC
 }
 
 export function stopSpeech(): void {
-  const synthesis = getSpeechWindow()?.speechSynthesis;
   currentUtterance = null;
+  releaseNativePlayer();
+  const synthesis = getSpeechWindow()?.speechSynthesis;
   try {
     synthesis?.cancel();
   } catch {
