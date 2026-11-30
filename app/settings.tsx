@@ -6,7 +6,7 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-
 import { palette, PrimaryButton } from "@/components/lingo-ui";
 import { ScreenContainer } from "@/components/screen-container";
 import { LEVELS, levelMeta, type Language, type LevelId } from "@/constants/learning-data";
-import { getStreak, getTotalMinutes } from "@/lib/learning-stats";
+import { getStreak, getTotalStudyMinutes } from "@/lib/learning-stats";
 import { useLearning } from "@/lib/learning-store";
 import { isSupabaseConfigured } from "@/lib/supabase";
 import { type ThemeMode, useThemeContext } from "@/lib/theme-provider";
@@ -44,7 +44,7 @@ export default function SettingsScreen() {
   const displayName = profile.name.trim() || "학습자";
   const initial = displayName.slice(0, 1).toUpperCase();
   const streak = getStreak(state);
-  const totalMinutes = getTotalMinutes(state);
+  const totalMinutes = getTotalStudyMinutes(state);
 
   const handleSaveName = () => {
     setName(nameInput.trim());
