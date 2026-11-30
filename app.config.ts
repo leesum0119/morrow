@@ -57,11 +57,15 @@ const publicRuntime = {
     process.env.EXPO_PUBLIC_APP_ID ??
     "",
   apiBaseUrl: process.env.EXPO_PUBLIC_API_BASE_URL ?? "",
+  eas: {
+    projectId: "d857a4b5-9fc0-4113-8839-03a5d752b400",
+  },
 };
 
 const config: ExpoConfig = {
   name: env.appName,
   slug: env.appSlug,
+  owner: "lsums-team",
   version: "1.0.0",
   extra: publicRuntime,
   orientation: "portrait",
