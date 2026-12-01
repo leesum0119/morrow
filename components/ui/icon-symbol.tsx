@@ -1,11 +1,13 @@
 // Fallback for using MaterialIcons on Android and web.
 
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
-import { SymbolWeight, SymbolViewProps } from "expo-symbols";
 import { ComponentProps } from "react";
 import { type ColorValue, type StyleProp, type TextStyle } from "react-native";
 
-type IconMapping = Partial<Record<Extract<SymbolViewProps["name"], string>, ComponentProps<typeof MaterialIcons>["name"]>>;
+// SF Symbols 쪽 타입은 iOS 파일(icon-symbol.ios.tsx)에서만 쓰므로 여기서는 가져오지 않는다.
+// (expo-symbols는 Android 네이티브 모듈이 없어 autolinking에서도 제외했다.)
+type SymbolWeight = "regular" | "medium" | "semibold" | "bold";
+type IconMapping = Partial<Record<string, ComponentProps<typeof MaterialIcons>["name"]>>;
 type IconSymbolName = keyof typeof MAPPING;
 type MaterialIconColor = ComponentProps<typeof MaterialIcons>["color"];
 
