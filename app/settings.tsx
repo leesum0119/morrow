@@ -370,7 +370,7 @@ const createStyles = (colors: LingoPalette) =>
     title: { color: colors.ink, fontSize: 27, lineHeight: 32, fontWeight: "900", marginTop: 4 },
     headerIcon: { width: 43, height: 43, borderRadius: 15, backgroundColor: colors.lavender, alignItems: "center", justifyContent: "center" },
     accountCard: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: colors.paper, borderRadius: 21, borderWidth: 1, borderColor: colors.line, padding: 16 },
-    accountAvatar: { width: 50, height: 50, borderRadius: 18, backgroundColor: colors.yellow, borderWidth: 2, borderColor: colors.yellowDark, alignItems: "center", justifyContent: "center" },
+    accountAvatar: { width: 50, height: 50, borderRadius: 18, backgroundColor: colors.yellow, borderWidth: 2, borderColor: colors.line, alignItems: "center", justifyContent: "center" },
     accountInitial: { color: colors.yellowDark, fontSize: 19, fontWeight: "900" },
     accountCopy: { flex: 1 },
     accountName: { color: colors.ink, fontSize: 15, fontWeight: "900" },

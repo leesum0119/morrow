@@ -60,11 +60,11 @@ export default function TeamScreen() {
         <View style={styles.header}><View><Text style={styles.eyebrow}>LEARN WITH FRIENDS</Text><Text style={styles.title}>스터디 크루</Text></View><View style={styles.headerIcon}><MaterialIcons name="groups" size={22} color={colors.purple} /></View></View>
 
         <View style={styles.guildHero}>
-          <View style={styles.heroTop}><View style={styles.guildMark}><MaterialIcons name="diversity-3" size={25} color="#FFFFFF" /></View><View style={{ flex: 1 }}><Text style={styles.guildLabel}>MY STUDY CREW</Text><Text style={styles.guildName}>{teamData.name}</Text></View><View style={styles.memberCount}><Text style={styles.memberCountNumber}>{members.length}</Text><Text style={styles.memberCountLabel}>멤버</Text></View></View>
+          <View style={styles.heroTop}><View style={styles.guildMark}><MaterialIcons name="diversity-3" size={25} color={colors.onPrimary} /></View><View style={{ flex: 1 }}><Text style={styles.guildLabel}>MY STUDY CREW</Text><Text style={styles.guildName}>{teamData.name}</Text></View><View style={styles.memberCount}><Text style={styles.memberCountNumber}>{members.length}</Text><Text style={styles.memberCountLabel}>멤버</Text></View></View>
           <Text style={styles.heroMessage}>혼자보다 같이 하면, 오늘의 한 문장이 더 오래 남아요.</Text>
           <View style={styles.myRankChip}><Text style={styles.myRankText}>이번 주 내 순위 {me ? `${me.rank}위 · ${me.learnedMinutes}분` : "-"}</Text></View>
-          <View style={styles.avatarRow}>{members.map((member) => <View key={member.id} style={[styles.memberAvatar, { backgroundColor: member.color }]}><Text style={styles.memberInitial}>{member.initials}</Text>{member.completedToday ? <View style={styles.avatarCheck}><MaterialIcons name="check" size={9} color="#FFFFFF" /></View> : null}</View>)}<Pressable style={styles.addMemberButton} onPress={shareCrew}><MaterialIcons name="person-add-alt-1" size={18} color={colors.purple} /></Pressable></View>
-          <View style={styles.codeBox}><View><Text style={styles.codeLabel}>친구 초대 코드</Text><Text style={styles.codeValue}>{teamData.code}</Text></View><View style={styles.codeActions}><Pressable onPress={copyCode} style={styles.codeAction}><MaterialIcons name={copied ? "check" : "content-copy"} size={16} color="#FFFFFF" /><Text style={styles.codeActionText}>{copied ? "복사됨" : "복사"}</Text></Pressable><Pressable onPress={shareCrew} style={styles.codeAction}><MaterialIcons name="ios-share" size={16} color="#FFFFFF" /><Text style={styles.codeActionText}>공유</Text></Pressable></View></View>
+          <View style={styles.avatarRow}>{members.map((member) => <View key={member.id} style={[styles.memberAvatar, { backgroundColor: member.color }]}><Text style={styles.memberInitial}>{member.initials}</Text>{member.completedToday ? <View style={styles.avatarCheck}><MaterialIcons name="check" size={9} color={colors.onPrimary} /></View> : null}</View>)}<Pressable style={styles.addMemberButton} onPress={shareCrew}><MaterialIcons name="person-add-alt-1" size={18} color={colors.purple} /></Pressable></View>
+          <View style={styles.codeBox}><View><Text style={styles.codeLabel}>친구 초대 코드</Text><Text style={styles.codeValue}>{teamData.code}</Text></View><View style={styles.codeActions}><Pressable onPress={copyCode} style={styles.codeAction}><MaterialIcons name={copied ? "check" : "content-copy"} size={16} color={colors.onPrimary} /><Text style={styles.codeActionText}>{copied ? "복사됨" : "복사"}</Text></Pressable><Pressable onPress={shareCrew} style={styles.codeAction}><MaterialIcons name="ios-share" size={16} color={colors.onPrimary} /><Text style={styles.codeActionText}>공유</Text></Pressable></View></View>
         </View>
 
         <View style={[styles.summaryRow, isTablet && styles.summaryRowTablet]}>
@@ -113,13 +113,13 @@ const createStyles = (colors: LingoPalette) =>
   heroTop: { flexDirection: "row", alignItems: "center", gap: 11 },
   guildMark: { width: 47, height: 47, borderRadius: 16, backgroundColor: "#FFFFFF22", alignItems: "center", justifyContent: "center" },
   guildLabel: { color: "colors.onPrimarySoft", fontSize: 10, letterSpacing: 1, fontWeight: "900" },
-  guildName: { color: "#FFFFFF", fontSize: 18, fontWeight: "900", marginTop: 3 },
+  guildName: { color: colors.onPrimary, fontSize: 18, fontWeight: "900", marginTop: 3 },
   memberCount: { alignItems: "center", backgroundColor: "#FFFFFF20", borderRadius: 12, paddingHorizontal: 10, paddingVertical: 7 },
-  memberCountNumber: { color: "#FFFFFF", fontSize: 17, fontWeight: "900" },
+  memberCountNumber: { color: colors.onPrimary, fontSize: 17, fontWeight: "900" },
   memberCountLabel: { color: "colors.onPrimarySoft", fontSize: 10, fontWeight: "700" },
   heroMessage: { color: "colors.onPrimarySoft", fontSize: 12, lineHeight: 18, marginTop: 17, fontWeight: "600" },
   myRankChip: { alignSelf: "flex-start", backgroundColor: "#FFFFFF1F", borderRadius: 10, paddingHorizontal: 10, paddingVertical: 6, marginTop: 10 },
-  myRankText: { color: "#FFFFFF", fontSize: 11, fontWeight: "900" },
+  myRankText: { color: colors.onPrimary, fontSize: 11, fontWeight: "900" },
   avatarRow: { flexDirection: "row", alignItems: "center", marginTop: 17 },
   memberAvatar: { width: 35, height: 35, borderRadius: 13, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: colors.purple, marginRight: -5 },
   memberInitial: { color: "#FFFFFF", fontSize: 12, fontWeight: "900" },
@@ -127,10 +127,10 @@ const createStyles = (colors: LingoPalette) =>
   addMemberButton: { width: 35, height: 35, borderRadius: 13, backgroundColor: colors.onPrimary, alignItems: "center", justifyContent: "center", marginLeft: 10 },
   codeBox: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: "#FFFFFF18", borderRadius: 16, paddingHorizontal: 13, paddingVertical: 10, marginTop: 18 },
   codeLabel: { color: "colors.onPrimarySoft", fontSize: 10, fontWeight: "700" },
-  codeValue: { color: "#FFFFFF", fontSize: 16, letterSpacing: 1.5, fontWeight: "900", marginTop: 2 },
+  codeValue: { color: colors.onPrimary, fontSize: 16, letterSpacing: 1.5, fontWeight: "900", marginTop: 2 },
   codeActions: { flexDirection: "row", gap: 6 },
   codeAction: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, paddingVertical: 7, borderRadius: 9, backgroundColor: "#FFFFFF20" },
-  codeActionText: { color: "#FFFFFF", fontSize: 10, fontWeight: "800" },
+  codeActionText: { color: colors.onPrimary, fontSize: 10, fontWeight: "800" },
   summaryRow: { gap: 11, marginTop: 14 },
   summaryRowTablet: { flexDirection: "row" },
   halfCard: { flex: 1 },
@@ -178,6 +178,6 @@ const createStyles = (colors: LingoPalette) =>
   joinInput: { flex: 1, height: 48, borderRadius: 15, backgroundColor: colors.paper, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 14, color: colors.ink, fontSize: 13, fontWeight: "800" },
   joinButton: { minWidth: 87, height: 48, borderRadius: 15, backgroundColor: colors.coralDark, alignItems: "center", justifyContent: "center" },
   joinButtonDisabled: { opacity: 0.45 },
-  joinButtonText: { color: "#FFFFFF", fontSize: 12, fontWeight: "900" },
+  joinButtonText: { color: colors.onPrimary, fontSize: 12, fontWeight: "900" },
   footerHint: { color: colors.muted, fontSize: 11, lineHeight: 17, textAlign: "center", marginTop: 14, fontWeight: "600" },
 });

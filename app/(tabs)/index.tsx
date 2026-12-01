@@ -87,7 +87,7 @@ export default function HomeScreen() {
 
         <View style={pageStyles.featureCard}>
           <View style={pageStyles.featureTop}><View style={{ flex: 1 }}><View style={pageStyles.featureTag}><Text style={pageStyles.featureTagText}>{language === "chinese" ? "중국어" : "영어"} · {levelMeta[lesson.level].label}</Text></View><Text style={pageStyles.featureTitle}>{lesson.title}</Text><Text style={pageStyles.featureSubtitle}>{lesson.subtitle}</Text></View><IconBadge icon={language === "chinese" ? "translate" : "chat-bubble-outline"} color={lesson.accent === "yellow" ? colors.yellowDark : colors.purple} background={lesson.accent === "yellow" ? colors.yellow : colors.lavender} size={52} /></View>
-          <View style={pageStyles.featureBottom}><Text style={pageStyles.featureDuration}><MaterialIcons name="schedule" size={15} color={colors.muted} /> {lesson.duration} · {lesson.items}개 표현</Text><View style={pageStyles.featureActions}><SpeakButton text={speakerText} language={language} tone="ghost" iconSize={17} /><Pressable onPress={() => router.push("/learn")} style={pageStyles.roundArrow}><MaterialIcons name="arrow-forward" size={18} color="#FFFFFF" /></Pressable></View></View>
+          <View style={pageStyles.featureBottom}><Text style={pageStyles.featureDuration}><MaterialIcons name="schedule" size={15} color={colors.muted} /> {lesson.duration} · {lesson.items}개 표현</Text><View style={pageStyles.featureActions}><SpeakButton text={speakerText} language={language} tone="ghost" iconSize={17} /><Pressable onPress={() => router.push("/learn")} style={pageStyles.roundArrow}><MaterialIcons name="arrow-forward" size={18} color={colors.onPrimary} /></Pressable></View></View>
         </View>
 
         <Pressable style={pageStyles.crewCard} onPress={() => router.push("/team")}><View style={pageStyles.crewIcon}><MaterialIcons name="groups" size={22} color={colors.purple} /></View><View style={{ flex: 1 }}><Text style={pageStyles.crewEyebrow}>STUDY CREW</Text><Text style={pageStyles.crewTitle}>친구들과 같이 공부하기</Text><Text style={pageStyles.crewSubtitle}>이번 주 우리 크루 {crewMinutes}분 · 목표 {teamData.weeklyGoal}분</Text></View><MaterialIcons name="arrow-forward-ios" size={16} color={colors.purple} /></Pressable>
@@ -104,7 +104,7 @@ const createPageStyles = (colors: ReturnType<typeof useLingoPalette>) => StyleSh
   topRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 18 },
   greeting: { color: colors.ink, fontSize: 24, lineHeight: 31, fontWeight: "800" },
   subGreeting: { color: colors.muted, fontSize: 13, marginTop: 4, fontWeight: "600" },
-  avatar: { width: 44, height: 44, borderRadius: 16, backgroundColor: colors.yellow, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: colors.yellowDark },
+  avatar: { width: 44, height: 44, borderRadius: 16, backgroundColor: colors.yellow, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: colors.line },
   avatarText: { color: colors.yellowDark, fontSize: 13, fontWeight: "900" },
   onlineDot: { position: "absolute", width: 10, height: 10, borderRadius: 5, right: -1, bottom: -1, backgroundColor: "#48BF8A", borderWidth: 2, borderColor: colors.background },
   nameHint: { flexDirection: "row", alignItems: "center", gap: 7, backgroundColor: colors.lavender, borderRadius: 15, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 16 },

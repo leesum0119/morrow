@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Platform, View, type ViewProps } from "react-native";
 import { SafeAreaView, type Edge } from "react-native-safe-area-context";
 
@@ -5,6 +6,8 @@ import { cn } from "@/lib/utils";
 import { useLingoPalette } from "@/components/lingo-ui";
 
 export interface ScreenContainerProps extends ViewProps {
+  /** 화면 내용 */
+  children?: ReactNode;
   /**
    * SafeArea edges to apply. Defaults to ["top", "left", "right"].
    * Bottom is typically handled by Tab Bar.

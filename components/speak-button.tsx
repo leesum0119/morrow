@@ -32,7 +32,7 @@ export function SpeakButton({
   const [unsupported, setUnsupported] = useState(false);
 
   const foreground =
-    tone === "onPurple" ? "#FFFFFF" : tone === "ghost" ? colors.purple : colors.purple;
+    tone === "onPurple" ? colors.onPrimary : colors.purple;
   const background = tone === "onPurple" ? "#FFFFFF2E" : tone === "ghost" ? "transparent" : colors.lavender;
   const visibleLabel = unsupported ? (Platform.OS === "web" ? "소리 미지원" : "발음은 웹에서") : label;
   const accessibilityLabel = `${getSpeechLanguageLabel(language)} 발음 듣기`;
