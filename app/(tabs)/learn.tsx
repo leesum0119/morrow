@@ -16,13 +16,15 @@ import {
   type LevelId,
 } from "@/constants/learning-data";
 import { useResponsive } from "@/hooks/use-responsive";
+import { useToday } from "@/hooks/use-today";
 import { useLearning } from "@/lib/learning-store";
 import { getTodayCards } from "@/lib/learning-stats";
 import { SPEECH_RATES } from "@/lib/speech";
 
 export default function LearnScreen() {
   const { state, profile, levels, completeCard } = useLearning();
-  const dailyLearning = useMemo(() => getDailyLearning(), []);
+  const today = useToday();
+  const dailyLearning = useMemo(() => getDailyLearning(today), [today]);
   const colors = useLingoPalette();
   const { contentMaxWidth, horizontalPadding } = useResponsive();
 
@@ -40,7 +42,7 @@ export default function LearnScreen() {
   const card = deck.length > 0 ? deck[Math.min(cardIndex, deck.length - 1)] : undefined;
   const completedInDeck = deck.filter((item) => state.completedCardIds.includes(item.id)).length;
   const deckProgress = deck.length > 0 ? completedInDeck / deck.length : 0;
-  const todayCards = getTodayCards(state);
+  const todayCards = getTodayCards(state, today);
   const myLevel = levels[language];
 
   const styles = useMemo(() => createStyles(colors), [colors]);
@@ -130,7 +132,7 @@ export default function LearnScreen() {
           <Text style={styles.lessonSubtitle}>{lesson.subtitle}</Text>
           <View style={styles.lessonBottom}>
             <Text style={styles.lessonItems}><MaterialIcons name="format-list-bulleted" size={14} color={colors.muted} /> {deck.length}개 표현</Text>
-            <ProgressBar progress={deckProgress} color={language === "chinese" ? colors.coralDark : colors.purple} track="#F0ECF5" height={7} />
+            <ProgressBar progress={deckProgress} color={language === "chinese" ? colors.coralDark : colors.purple} track={colors.highlight} height={7} />
           </View>
         </View>
 
@@ -140,7 +142,7 @@ export default function LearnScreen() {
           <>
             <Pressable style={[styles.flashcard, flipped && styles.flashcardBack]} onPress={() => setFlipped((value) => !value)}>
               <View style={styles.flashcardTop}>
-                <Pill color={flipped ? "#FFFFFF30" : "#FFFFFF"} textColor={flipped ? "#FFFFFF" : colors.purple}>{card.category}</Pill>
+                <Pill color={flipped ? colors.onPrimaryFaint : colors.onPrimary} textColor={flipped ? colors.purpleDark : colors.purple}>{card.category}</Pill>
                 <Text style={styles.tapHint}>{cardIndex + 1}/{deck.length} · {flipped ? "탭해서 앞면 보기" : "탭해서 뜻 보기"}</Text>
               </View>
               <View style={styles.flashcardBody}>
@@ -158,7 +160,7 @@ export default function LearnScreen() {
                 )}
               </View>
               <View style={styles.flashcardFooter}>
-                <MaterialIcons name="touch-app" size={17} color={flipped ? "#E9E4FF" : "#A89BEA"} />
+                <MaterialIcons name="touch-app" size={17} color={flipped ? colors.onPrimarySoft : colors.onPrimaryFaint} />
                 <Text style={styles.flashFooterText}>{flipped ? "문장 속에서 다시 확인해요" : "카드를 눌러 뜻을 확인하세요"}</Text>
               </View>
             </Pressable>
@@ -239,7 +241,7 @@ const createStyles = (colors: ReturnType<typeof useLingoPalette>) => StyleSheet.
   levelLabel: { color: colors.ink, fontSize: 12, fontWeight: "900" },
   levelLabelSelected: { color: "#FFFFFF" },
   levelSub: { color: colors.muted, fontSize: 10, marginTop: 2, fontWeight: "600" },
-  levelSubSelected: { color: "#E8E2FF" },
+  levelSubSelected: { color: colors.onPrimarySoft },
   levelHint: { color: colors.muted, fontSize: 11, fontWeight: "600", marginTop: 9 },
   moduleHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 27, marginBottom: 11 },
   moduleTitle: { color: colors.ink, fontSize: 16, fontWeight: "900" },
@@ -254,15 +256,15 @@ const createStyles = (colors: ReturnType<typeof useLingoPalette>) => StyleSheet.
   flashcard: { backgroundColor: colors.purple, borderRadius: 25, minHeight: 255, padding: 20, shadowColor: colors.purple, shadowOpacity: 0.22, shadowRadius: 16, shadowOffset: { width: 0, height: 10 }, elevation: 4 },
   flashcardBack: { backgroundColor: colors.purpleDark },
   flashcardTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  tapHint: { color: "#DCD4FF", fontSize: 11, fontWeight: "700" },
+  tapHint: { color: colors.onPrimarySoft, fontSize: 11, fontWeight: "700" },
   flashcardBody: { flex: 1, justifyContent: "center", alignItems: "center", paddingHorizontal: 8, paddingVertical: 22 },
   flashPhrase: { color: "#FFFFFF", fontSize: 27, lineHeight: 36, textAlign: "center", fontWeight: "900" },
-  flashPronunciation: { color: "#DCD4FF", fontSize: 13, marginTop: 12, fontWeight: "700", textAlign: "center" },
+  flashPronunciation: { color: colors.onPrimarySoft, fontSize: 13, marginTop: 12, fontWeight: "700", textAlign: "center" },
   flashMeaning: { color: "#FFFFFF", fontSize: 22, lineHeight: 30, textAlign: "center", fontWeight: "900" },
-  flashExample: { color: "#E5E0FF", fontSize: 13, lineHeight: 20, textAlign: "center", marginTop: 16, fontWeight: "600" },
-  flashNote: { color: "#CFC6FF", fontSize: 11, textAlign: "center", marginTop: 9, fontWeight: "700" },
+  flashExample: { color: colors.onPrimarySoft, fontSize: 13, lineHeight: 20, textAlign: "center", marginTop: 16, fontWeight: "600" },
+  flashNote: { color: colors.onPrimaryFaint, fontSize: 11, textAlign: "center", marginTop: 9, fontWeight: "700" },
   flashcardFooter: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 },
-  flashFooterText: { color: "#DCD4FF", fontSize: 11, fontWeight: "700" },
+  flashFooterText: { color: colors.onPrimarySoft, fontSize: 11, fontWeight: "700" },
   speakRow: { flexDirection: "row", gap: 8, marginTop: 12 },
   actionRow: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 10 },
   secondaryButton: { minHeight: 52, borderRadius: 18, backgroundColor: colors.paper, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 13, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5 },
@@ -275,9 +277,9 @@ const createStyles = (colors: ReturnType<typeof useLingoPalette>) => StyleSheet.
   deckDotTextDone: { color: colors.purple },
   doneCard: { flexDirection: "row", alignItems: "flex-start", gap: 9, backgroundColor: colors.mint, borderRadius: 18, padding: 14, marginTop: 14 },
   doneTitle: { color: colors.mintDark, fontSize: 13, fontWeight: "900" },
-  doneText: { color: "#4B7769", fontSize: 11, lineHeight: 17, marginTop: 4, fontWeight: "600" },
+  doneText: { color: colors.mintDark, fontSize: 11, lineHeight: 17, marginTop: 4, fontWeight: "600" },
   tipCard: { flexDirection: "row", gap: 10, padding: 14, backgroundColor: colors.yellow, borderRadius: 18, marginTop: 18, alignItems: "flex-start" },
   tipEmoji: { fontSize: 19 },
   tipTitle: { color: colors.yellowDark, fontSize: 13, fontWeight: "900", marginBottom: 4 },
-  tipText: { color: "#886126", fontSize: 12, lineHeight: 18, fontWeight: "600" },
+  tipText: { color: colors.yellowDark, fontSize: 12, lineHeight: 18, fontWeight: "600" },
 });

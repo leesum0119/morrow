@@ -10,6 +10,7 @@ import { getDailyLearning } from "@/constants/daily-learning";
 import { getCards, getLesson, levelMeta, type Language } from "@/constants/learning-data";
 import { getDemoCrewMinutes, teamData } from "@/constants/team-data";
 import { useResponsive } from "@/hooks/use-responsive";
+import { useToday } from "@/hooks/use-today";
 import { useLearning } from "@/lib/learning-store";
 import {
   getStreak,
@@ -24,19 +25,20 @@ export default function HomeScreen() {
   const [pickedLanguage, setPickedLanguage] = useState<Language | null>(null);
   const colors = useLingoPalette();
   const { contentMaxWidth, horizontalPadding } = useResponsive();
-  const dailyLearning = useMemo(() => getDailyLearning(), []);
+  const today = useToday();
+  const dailyLearning = useMemo(() => getDailyLearning(today), [today]);
 
   const language = pickedLanguage ?? profile.preferredLanguage;
   const level = levels[language];
   const lesson = getLesson(language, level);
   const deck = getCards(language, level);
   const goal = deck.length || lesson.items || 1;
-  const todayCards = getTodayCards(state);
-  const todayMinutes = Math.round(getTodayMinutes(state));
+  const todayCards = getTodayCards(state, today);
+  const todayMinutes = Math.round(getTodayMinutes(state, today));
   const todayProgress = Math.min(1, todayCards / goal);
-  const streak = getStreak(state);
-  const week = getWeekDays(state);
-  const weeklyMinutes = getWeeklyMinutes(state);
+  const streak = getStreak(state, today);
+  const week = getWeekDays(state, today);
+  const weeklyMinutes = getWeeklyMinutes(state, today);
   const crewMinutes = getDemoCrewMinutes() + weeklyMinutes;
   const speakerText = deck[0]?.phrase ?? lesson.title;
 
@@ -65,7 +67,7 @@ export default function HomeScreen() {
 
         <View style={pageStyles.streakCard}>
           <View style={pageStyles.streakTop}><View style={pageStyles.streakIcon}><Text style={{ fontSize: 23 }}>🔥</Text></View><View><Text style={pageStyles.streakLabel}>연속 학습</Text><Text style={pageStyles.streakValue}>{streak > 0 ? `${streak}일째` : "0일째"} <Text style={pageStyles.streakSuffix}>{streak > 0 ? "이어가는 중!" : "오늘부터 시작!"}</Text></Text></View></View>
-          <View style={pageStyles.streakSparkles}><Sparkle color="#FFE9A3" size={20} /><Sparkle color="#FFFFFF" size={12} /></View>
+          <View style={pageStyles.streakSparkles}><Sparkle color={colors.yellow} size={20} /><Sparkle color={colors.onPrimary} size={12} /></View>
           <View style={pageStyles.weekRow}>{week.map((day) => <View key={day.key} style={pageStyles.dayItem}><Text style={[pageStyles.dayLabel, day.isToday && pageStyles.dayLabelToday]}>{day.label}</Text><View style={[pageStyles.dayDot, day.done && pageStyles.dayDotDone, day.isToday && !day.done && pageStyles.dayDotToday]}>{day.done ? <MaterialIcons name="check" size={13} color={colors.purpleDark} /> : null}</View></View>)}</View>
         </View>
 
@@ -73,7 +75,7 @@ export default function HomeScreen() {
           <SectionTitle eyebrow="TODAY" title="오늘의 학습" action="전체 보기" onPress={() => router.push("/learn")} />
           <View style={pageStyles.goalCard}>
             <View style={pageStyles.goalHeader}><View style={{ flex: 1 }}><Text style={pageStyles.goalTitle}>오늘의 {lesson.category}</Text><Text style={pageStyles.goalMeta}>{Math.min(todayCards, goal)}/{goal}개 완료 · 오늘 {todayMinutes}분 학습</Text></View><View style={pageStyles.goalCircle}><Text style={pageStyles.goalPercent}>{Math.round(todayProgress * 100)}%</Text></View></View>
-            <ProgressBar progress={todayProgress} color={colors.purple} track="#EAE4FF" height={10} />
+            <ProgressBar progress={todayProgress} color={colors.purple} track={colors.highlight} height={10} />
             <Pressable style={pageStyles.continueRow} onPress={() => router.push("/learn")}><Text style={pageStyles.continueText}>{todayCards >= goal ? "한 번 더 복습하기" : todayCards > 0 ? "이어서 공부하기" : "오늘 학습 시작하기"}</Text><MaterialIcons name="arrow-forward" size={18} color={colors.purple} /></Pressable>
           </View>
         </View>
@@ -102,7 +104,7 @@ const createPageStyles = (colors: ReturnType<typeof useLingoPalette>) => StyleSh
   topRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 18 },
   greeting: { color: colors.ink, fontSize: 24, lineHeight: 31, fontWeight: "800" },
   subGreeting: { color: colors.muted, fontSize: 13, marginTop: 4, fontWeight: "600" },
-  avatar: { width: 44, height: 44, borderRadius: 16, backgroundColor: colors.yellow, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: "#FFE6A0" },
+  avatar: { width: 44, height: 44, borderRadius: 16, backgroundColor: colors.yellow, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: colors.yellowDark },
   avatarText: { color: colors.yellowDark, fontSize: 13, fontWeight: "900" },
   onlineDot: { position: "absolute", width: 10, height: 10, borderRadius: 5, right: -1, bottom: -1, backgroundColor: "#48BF8A", borderWidth: 2, borderColor: colors.background },
   nameHint: { flexDirection: "row", alignItems: "center", gap: 7, backgroundColor: colors.lavender, borderRadius: 15, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 16 },
@@ -110,17 +112,17 @@ const createPageStyles = (colors: ReturnType<typeof useLingoPalette>) => StyleSh
   streakCard: { backgroundColor: colors.purple, borderRadius: 24, padding: 18, overflow: "hidden", shadowColor: colors.purple, shadowOpacity: 0.25, shadowRadius: 18, shadowOffset: { width: 0, height: 10 }, elevation: 4 },
   streakTop: { flexDirection: "row", alignItems: "center", gap: 12 },
   streakIcon: { width: 44, height: 44, borderRadius: 15, backgroundColor: "#FFFFFF26", alignItems: "center", justifyContent: "center" },
-  streakLabel: { color: "#DCD4FF", fontSize: 12, fontWeight: "800", marginBottom: 2 },
-  streakValue: { color: "#FFFFFF", fontSize: 19, fontWeight: "900" },
-  streakSuffix: { color: "#E8E2FF", fontSize: 14, fontWeight: "700" },
+  streakLabel: { color: colors.onPrimarySoft, fontSize: 12, fontWeight: "800", marginBottom: 2 },
+  streakValue: { color: colors.onPrimary, fontSize: 19, fontWeight: "900" },
+  streakSuffix: { color: colors.onPrimaryFaint, fontSize: 14, fontWeight: "700" },
   streakSparkles: { position: "absolute", right: 18, top: 18, alignItems: "flex-end", gap: 7 },
   weekRow: { flexDirection: "row", justifyContent: "space-between", marginTop: 20 },
   dayItem: { alignItems: "center", gap: 7 },
-  dayLabel: { color: "#DCD4FF", fontSize: 11, fontWeight: "700" },
-  dayLabelToday: { color: "#FFFFFF", fontSize: 11, fontWeight: "900" },
+  dayLabel: { color: colors.onPrimarySoft, fontSize: 11, fontWeight: "700" },
+  dayLabelToday: { color: colors.onPrimary, fontSize: 11, fontWeight: "900" },
   dayDot: { width: 25, height: 25, borderRadius: 10, borderWidth: 1, borderColor: "#FFFFFF40", alignItems: "center", justifyContent: "center" },
-  dayDotDone: { backgroundColor: "#FFFFFF", borderColor: "#FFFFFF" },
-  dayDotToday: { borderWidth: 2, borderColor: "#FFFFFF" },
+  dayDotDone: { backgroundColor: colors.onPrimary, borderColor: colors.onPrimary },
+  dayDotToday: { borderWidth: 2, borderColor: colors.onPrimary },
   sectionBlock: { marginTop: 26 },
   goalCard: { backgroundColor: colors.paper, borderRadius: 22, padding: 17, borderWidth: 1, borderColor: colors.line },
   goalHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 16, gap: 10 },
@@ -135,17 +137,17 @@ const createPageStyles = (colors: ReturnType<typeof useLingoPalette>) => StyleSh
   featureTag: { alignSelf: "flex-start", backgroundColor: "#FFFFFFA8", borderRadius: 8, paddingHorizontal: 8, paddingVertical: 5, marginBottom: 10 },
   featureTagText: { color: colors.mintDark, fontSize: 11, fontWeight: "900" },
   featureTitle: { color: colors.ink, fontSize: 17, lineHeight: 23, fontWeight: "900", maxWidth: 235 },
-  featureSubtitle: { color: "#4B7769", fontSize: 12, marginTop: 6, fontWeight: "600" },
+  featureSubtitle: { color: colors.mintDark, fontSize: 12, marginTop: 6, fontWeight: "600" },
   featureBottom: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 23 },
   featureActions: { flexDirection: "row", alignItems: "center", gap: 8 },
-  featureDuration: { color: "#4B7769", fontSize: 12, fontWeight: "700" },
+  featureDuration: { color: colors.mintDark, fontSize: 12, fontWeight: "700" },
   roundArrow: { width: 36, height: 36, borderRadius: 13, backgroundColor: colors.mintDark, alignItems: "center", justifyContent: "center" },
   quickRow: { flexDirection: "row", gap: 12, marginTop: 12 },
   quickCard: { flex: 1, minHeight: 108, backgroundColor: colors.paper, borderRadius: 20, padding: 14, borderWidth: 1, borderColor: colors.line, position: "relative" },
   quickTitle: { color: colors.ink, fontSize: 14, lineHeight: 20, fontWeight: "900", marginTop: 10 },
   quickArrow: { position: "absolute", right: 14, top: 16 },
   crewCard: { flexDirection: "row", alignItems: "center", gap: 11, backgroundColor: colors.lavender, borderRadius: 20, padding: 14, marginTop: 12 },
-  crewIcon: { width: 42, height: 42, borderRadius: 14, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
+  crewIcon: { width: 42, height: 42, borderRadius: 14, backgroundColor: colors.onPrimary, alignItems: "center", justifyContent: "center" },
   crewEyebrow: { color: colors.purple, fontSize: 9, letterSpacing: 1, fontWeight: "900" },
   crewTitle: { color: colors.ink, fontSize: 14, fontWeight: "900", marginTop: 3 },
   crewSubtitle: { color: colors.muted, fontSize: 11, marginTop: 4, fontWeight: "600" },

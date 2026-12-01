@@ -2,8 +2,7 @@ import { Platform, View, type ViewProps } from "react-native";
 import { SafeAreaView, type Edge } from "react-native-safe-area-context";
 
 import { cn } from "@/lib/utils";
-import { SchemeColors } from "@/constants/theme";
-import { useThemeContext } from "@/lib/theme-provider";
+import { useLingoPalette } from "@/components/lingo-ui";
 
 export interface ScreenContainerProps extends ViewProps {
   /**
@@ -30,15 +29,6 @@ export interface ScreenContainerProps extends ViewProps {
  *
  * The outer View extends to full screen (including status bar area) with the background color,
  * while the inner SafeAreaView ensures content is within safe bounds.
- *
- * Usage:
- * ```tsx
- * <ScreenContainer className="p-4">
- *   <Text className="text-2xl font-bold text-foreground">
- *     Welcome
- *   </Text>
- * </ScreenContainer>
- * ```
  */
 export function ScreenContainer({
   children,
@@ -49,24 +39,19 @@ export function ScreenContainer({
   style,
   ...props
 }: ScreenContainerProps) {
-  const { colorScheme } = useThemeContext();
+  const colors = useLingoPalette();
   const webPreviewTopSpacing = Platform.OS === "web" ? { paddingTop: 12 } : undefined;
-  const themeBackground = SchemeColors[colorScheme].background;
 
   return (
     <View
-      className={cn(
-        "flex-1",
-        "bg-background",
-        containerClassName
-      )}
-      style={[{ backgroundColor: themeBackground }, style]}
+      className={cn("flex-1", containerClassName)}
+      style={[{ backgroundColor: colors.background }, style]}
       {...props}
     >
       <SafeAreaView
         edges={edges}
         className={cn("flex-1", safeAreaClassName)}
-        style={[{ backgroundColor: themeBackground }, webPreviewTopSpacing]}
+        style={[{ backgroundColor: colors.background }, webPreviewTopSpacing]}
       >
         <View className={cn("flex-1", className)}>{children}</View>
       </SafeAreaView>

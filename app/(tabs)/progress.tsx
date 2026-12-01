@@ -1,11 +1,13 @@
 import { MaterialIcons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { ScrollView, Pressable, StyleSheet, Text, View } from "react-native";
+import { useMemo } from "react";
 
-import { IconBadge, palette, ProgressBar, SectionTitle } from "@/components/lingo-ui";
+import { IconBadge, ProgressBar, SectionTitle, useLingoPalette, type LingoPalette } from "@/components/lingo-ui";
 import { ScreenContainer } from "@/components/screen-container";
 import { LANGUAGES, LEVELS, languageMeta, levelMeta } from "@/constants/learning-data";
 import { useResponsive } from "@/hooks/use-responsive";
+import { useToday } from "@/hooks/use-today";
 import {
   getBadges,
   getLevelProgress,
@@ -19,12 +21,12 @@ import {
 } from "@/lib/learning-stats";
 import { useLearning } from "@/lib/learning-store";
 
-const milestoneColors: Record<string, { color: string; background: string }> = {
-  starter: { color: palette.purple, background: palette.lavender },
-  beginner: { color: palette.mintDark, background: palette.mint },
-  intermediate: { color: palette.yellowDark, background: palette.yellow },
-  upper: { color: palette.coralDark, background: palette.coral },
-};
+const buildMilestoneColors = (colors: LingoPalette): Record<string, { color: string; background: string }> => ({
+  starter: { color: colors.purple, background: colors.lavender },
+  beginner: { color: colors.mintDark, background: colors.mint },
+  intermediate: { color: colors.yellowDark, background: colors.yellow },
+  upper: { color: colors.coralDark, background: colors.coral },
+});
 
 const badgeIcons: Record<BadgeId, keyof typeof MaterialIcons.glyphMap> = {
   "first-card": "flag",
@@ -36,22 +38,26 @@ const badgeIcons: Record<BadgeId, keyof typeof MaterialIcons.glyphMap> = {
 };
 
 export default function ProgressScreen() {
+  const colors = useLingoPalette();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const { state, levels } = useLearning();
   const { contentMaxWidth, horizontalPadding } = useResponsive();
+  const today = useToday();
+  const milestoneColors = useMemo(() => buildMilestoneColors(colors), [colors]);
 
-  const weeklyMinutes = getWeeklyMinutes(state);
+  const weeklyMinutes = getWeeklyMinutes(state, today);
   const uniqueCards = getUniqueCardCount(state);
   const studiedCards = getTotalCardsStudied(state);
-  const streak = getStreak(state);
+  const streak = getStreak(state, today);
   const overall = getOverallProgress(state);
-  const badges = getBadges(state);
+  const badges = getBadges(state, today);
   const earnedBadges = badges.filter((badge) => badge.earned).length;
   const summaryTitle = streak >= 3 ? "꾸준히 잘하고 있어요!" : studiedCards > 0 ? "좋은 시작이에요!" : "오늘부터 채워볼까요?";
 
   return (
     <ScreenContainer containerClassName="bg-background" safeAreaClassName="bg-background">
       <ScrollView contentContainerStyle={[styles.content, { maxWidth: contentMaxWidth, paddingHorizontal: horizontalPadding }]} showsVerticalScrollIndicator={false}>
-        <View style={styles.header}><View><Text style={styles.eyebrow}>MY JOURNEY</Text><Text style={styles.title}>나의 학습 기록</Text></View><View style={styles.headerIcon}><MaterialIcons name="emoji-events" size={21} color={palette.yellowDark} /></View></View>
+        <View style={styles.header}><View><Text style={styles.eyebrow}>MY JOURNEY</Text><Text style={styles.title}>나의 학습 기록</Text></View><View style={styles.headerIcon}><MaterialIcons name="emoji-events" size={21} color={colors.yellowDark} /></View></View>
 
         <View style={styles.summaryCard}>
           <View style={styles.summaryTitleRow}><View><Text style={styles.summaryEyebrow}>THIS WEEK</Text><Text style={styles.summaryTitle}>{summaryTitle}</Text></View><Text style={styles.summaryEmoji}>🌈</Text></View>
@@ -71,7 +77,7 @@ export default function ProgressScreen() {
               <Text style={styles.emptyTitle}>아직 기록이 비어 있어요</Text>
               <Text style={styles.emptyText}>학습 탭에서 첫 카드를 완료하면 이 화면이 바로 채워져요.</Text>
             </View>
-            <MaterialIcons name="chevron-right" size={20} color={palette.purple} />
+            <MaterialIcons name="chevron-right" size={20} color={colors.purple} />
           </Pressable>
         ) : null}
 
@@ -80,8 +86,8 @@ export default function ProgressScreen() {
           {LANGUAGES.map((language) => {
             const progress = getLanguageProgress(state, language);
             const meta = languageMeta[language];
-            const accent = language === "chinese" ? palette.coralDark : palette.purple;
-            const track = language === "chinese" ? palette.coral : palette.lavender;
+            const accent = language === "chinese" ? colors.coralDark : colors.purple;
+            const track = language === "chinese" ? colors.coral : colors.lavender;
             return (
               <View key={language} style={styles.languageBlock}>
                 <View style={styles.languageLine}>
@@ -119,7 +125,7 @@ export default function ProgressScreen() {
                     <Text style={[styles.milestonePercent, { color: colors.color }]}>{Math.round(progress.percent * 100)}%</Text>
                   </View>
                   <Text style={styles.milestoneCaption}>{caption}</Text>
-                  <ProgressBar progress={progress.percent} color={colors.color} track="#F0ECF5" height={6} />
+                  <ProgressBar progress={progress.percent} color={colors.color} track={colors.highlight} height={6} />
                 </View>
               </View>
             );
@@ -130,18 +136,18 @@ export default function ProgressScreen() {
         <View style={styles.badgeList}>
           {badges.map((badge) => (
             <View key={badge.id} style={[styles.badgeRow, !badge.earned && styles.badgeRowLocked]}>
-              <IconBadge icon={badgeIcons[badge.id]} color={badge.earned ? palette.yellowDark : palette.muted} background={badge.earned ? palette.yellow : "#F0ECF5"} size={40} />
+              <IconBadge icon={badgeIcons[badge.id]} color={badge.earned ? colors.yellowDark : colors.muted} background={badge.earned ? colors.yellow : colors.subtle} size={40} />
               <View style={{ flex: 1 }}>
                 <Text style={[styles.badgeTitle, !badge.earned && styles.badgeTitleLocked]}>{badge.title}</Text>
                 <Text style={styles.badgeText}>{badge.description}</Text>
               </View>
-              {badge.earned ? <MaterialIcons name="verified" size={19} color={palette.mintDark} /> : <MaterialIcons name="lock-outline" size={17} color={palette.muted} />}
+              {badge.earned ? <MaterialIcons name="verified" size={19} color={colors.mintDark} /> : <MaterialIcons name="lock-outline" size={17} color={colors.muted} />}
             </View>
           ))}
         </View>
 
         <View style={styles.overallNote}>
-          <IconBadge icon="insights" color={palette.purple} background={palette.lavender} size={42} />
+          <IconBadge icon="insights" color={colors.purple} background={colors.lavender} size={42} />
           <View style={{ flex: 1 }}>
             <Text style={styles.overallTitle}>전체 {Math.round(overall.percent * 100)}% 익혔어요</Text>
             <Text style={styles.overallText}>{overall.completed}/{overall.total}개 표현을 한 번 이상 완료했어요. 같은 표현을 다시 봐도 기록에 쌓여요.</Text>
@@ -152,34 +158,35 @@ export default function ProgressScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: LingoPalette) =>
+  StyleSheet.create({
   content: { width: "100%", alignSelf: "center", paddingTop: 16, paddingBottom: 44 },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 22 },
-  eyebrow: { color: palette.purple, fontSize: 11, fontWeight: "900", letterSpacing: 1.3, marginBottom: 5 },
-  title: { color: palette.ink, fontSize: 27, lineHeight: 32, fontWeight: "900" },
-  headerIcon: { width: 43, height: 43, borderRadius: 15, backgroundColor: palette.yellow, alignItems: "center", justifyContent: "center" },
-  summaryCard: { backgroundColor: palette.ink, borderRadius: 24, padding: 19, marginBottom: 24 },
+  eyebrow: { color: colors.purple, fontSize: 11, fontWeight: "900", letterSpacing: 1.3, marginBottom: 5 },
+  title: { color: colors.ink, fontSize: 27, lineHeight: 32, fontWeight: "900" },
+  headerIcon: { width: 43, height: 43, borderRadius: 15, backgroundColor: colors.yellow, alignItems: "center", justifyContent: "center" },
+  summaryCard: { backgroundColor: colors.contrast, borderRadius: 24, padding: 19, marginBottom: 24 },
   summaryTitleRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  summaryEyebrow: { color: "#BEB8CD", fontSize: 10, letterSpacing: 1.2, fontWeight: "900" },
-  summaryTitle: { color: "#FFFFFF", fontSize: 17, fontWeight: "900", marginTop: 5 },
+  summaryEyebrow: { color: colors.contrastMuted, fontSize: 10, letterSpacing: 1.2, fontWeight: "900" },
+  summaryTitle: { color: colors.contrastText, fontSize: 17, fontWeight: "900", marginTop: 5 },
   summaryEmoji: { fontSize: 31 },
   summaryStats: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 23 },
-  bigNumber: { color: "#FFFFFF", fontSize: 24, fontWeight: "900" },
+  bigNumber: { color: colors.contrastText, fontSize: 24, fontWeight: "900" },
   bigUnit: { fontSize: 13, marginLeft: 2 },
-  statLabel: { color: "#BEB8CD", fontSize: 11, marginTop: 3, fontWeight: "700" },
-  statDivider: { width: 1, height: 36, backgroundColor: "#FFFFFF20" },
-  emptyCard: { flexDirection: "row", alignItems: "center", gap: 11, backgroundColor: palette.mint, borderRadius: 19, padding: 14, marginBottom: 24 },
+  statLabel: { color: colors.contrastMuted, fontSize: 11, marginTop: 3, fontWeight: "700" },
+  statDivider: { width: 1, height: 36, backgroundColor: colors.contrastMuted, opacity: 0.35 },
+  emptyCard: { flexDirection: "row", alignItems: "center", gap: 11, backgroundColor: colors.mint, borderRadius: 19, padding: 14, marginBottom: 24 },
   emptyEmoji: { fontSize: 24 },
-  emptyTitle: { color: palette.mintDark, fontSize: 13, fontWeight: "900" },
-  emptyText: { color: "#4B7769", fontSize: 11, lineHeight: 17, marginTop: 4, fontWeight: "600" },
-  languageProgressCard: { backgroundColor: palette.paper, borderRadius: 21, borderWidth: 1, borderColor: palette.line, padding: 17, marginBottom: 28, gap: 18 },
+  emptyTitle: { color: colors.mintDark, fontSize: 13, fontWeight: "900" },
+  emptyText: { color: colors.mintDark, fontSize: 11, lineHeight: 17, marginTop: 4, fontWeight: "600" },
+  languageProgressCard: { backgroundColor: colors.paper, borderRadius: 21, borderWidth: 1, borderColor: colors.line, padding: 17, marginBottom: 28, gap: 18 },
   languageBlock: { gap: 9 },
   languageLine: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   languageName: { flexDirection: "row", alignItems: "center", gap: 10 },
   flag: { fontSize: 23 },
-  languageTitle: { color: palette.ink, fontSize: 14, fontWeight: "900" },
-  languageMeta: { color: palette.muted, fontSize: 11, marginTop: 3, fontWeight: "600" },
-  languagePercent: { color: palette.ink, fontSize: 14, fontWeight: "900" },
+  languageTitle: { color: colors.ink, fontSize: 14, fontWeight: "900" },
+  languageMeta: { color: colors.muted, fontSize: 11, marginTop: 3, fontWeight: "600" },
+  languagePercent: { color: colors.ink, fontSize: 14, fontWeight: "900" },
   roadmap: { gap: 0 },
   milestone: { flexDirection: "row", minHeight: 74 },
   milestoneRail: { width: 43, alignItems: "center", position: "relative" },
@@ -188,16 +195,16 @@ const styles = StyleSheet.create({
   milestoneEmoji: { fontSize: 17 },
   milestoneBody: { flex: 1, marginLeft: 10, paddingBottom: 17 },
   milestoneHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  milestoneTitle: { color: palette.ink, fontSize: 14, fontWeight: "900" },
+  milestoneTitle: { color: colors.ink, fontSize: 14, fontWeight: "900" },
   milestonePercent: { fontSize: 12, fontWeight: "900" },
-  milestoneCaption: { color: palette.muted, fontSize: 11, marginTop: 4, marginBottom: 8, fontWeight: "600" },
+  milestoneCaption: { color: colors.muted, fontSize: 11, marginTop: 4, marginBottom: 8, fontWeight: "600" },
   badgeList: { gap: 9 },
-  badgeRow: { flexDirection: "row", alignItems: "center", gap: 11, backgroundColor: palette.paper, borderRadius: 18, borderWidth: 1, borderColor: palette.line, padding: 12 },
-  badgeRowLocked: { backgroundColor: "#FBFAFD" },
-  badgeTitle: { color: palette.ink, fontSize: 13, fontWeight: "900" },
-  badgeTitleLocked: { color: palette.muted },
-  badgeText: { color: palette.muted, fontSize: 11, lineHeight: 17, marginTop: 3, fontWeight: "600" },
-  overallNote: { flexDirection: "row", alignItems: "center", gap: 11, backgroundColor: palette.lavender, borderRadius: 19, padding: 14, marginTop: 18 },
-  overallTitle: { color: palette.purpleDark, fontSize: 13, fontWeight: "900" },
-  overallText: { color: palette.muted, fontSize: 11, lineHeight: 17, marginTop: 4, fontWeight: "600" },
+  badgeRow: { flexDirection: "row", alignItems: "center", gap: 11, backgroundColor: colors.paper, borderRadius: 18, borderWidth: 1, borderColor: colors.line, padding: 12 },
+  badgeRowLocked: { backgroundColor: colors.subtle },
+  badgeTitle: { color: colors.ink, fontSize: 13, fontWeight: "900" },
+  badgeTitleLocked: { color: colors.muted },
+  badgeText: { color: colors.muted, fontSize: 11, lineHeight: 17, marginTop: 3, fontWeight: "600" },
+  overallNote: { flexDirection: "row", alignItems: "center", gap: 11, backgroundColor: colors.lavender, borderRadius: 19, padding: 14, marginTop: 18 },
+  overallTitle: { color: colors.purpleDark, fontSize: 13, fontWeight: "900" },
+  overallText: { color: colors.muted, fontSize: 11, lineHeight: 17, marginTop: 4, fontWeight: "600" },
 });

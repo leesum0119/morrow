@@ -19,6 +19,23 @@
 - 최초 1회 Supabase 대시보드 → SQL Editor 에서 `supabase/schema.sql`을 실행해 테이블과 RLS(`auth.uid() = user_id`)를 만듭니다.
 - 앱은 로그인 직후 서버 기록을 받아 로컬 기록과 병합한 뒤, 이후 변경을 1.2초 모아서 서버에 업서트합니다.
 
+## 앱이 켜지자마자 꺼지던 문제 (2026-12-01)
+
+릴리즈 `.apk`가 화면이 뜨기 전에 종료되던 원인을 아래처럼 막았습니다.
+
+- **Expo SDK 58은 릴리즈 빌드에서 R8(코드 축소)을 기본으로 켭니다.** R8은 리플렉션으로만 만들어지는 클래스 생성자를 "쓰는 곳이 없다"고 보고 지우는데, 그 클래스가 앱 시작 시점에 만들어지면 React Native가 뜨기 전에 프로세스가 죽습니다.
+  → `expo-build-properties`에서 `android.enableMinifyInReleaseBuilds: false`로 끄고, 나중에 다시 켜더라도 Room/WorkManager·알림 클래스는 남도록 `extraProguardRules` keep 규칙을 넣었습니다.
+- **`android.minSdkVersion`을 24 → 26으로 올렸습니다.** Expo 모듈 v2는 `java.nio.file.Path`가 없는 안드로이드 7(API 24/25)에서 시작과 동시에 죽습니다.
+- **`experiments.reactCompiler`를 껐습니다.** 릴리즈 빌드에서 컴포넌트를 다시 쓰는 실험 기능이라 원인 후보를 줄였습니다.
+- **사용하지 않는 `POST_NOTIFICATIONS` 권한과 `expo-video` 플러그인 설정을 뺐습니다.**
+- **JS 쪽 방어**: `app/_layout.tsx`를 `AppErrorBoundary`로 감싸 렌더 오류가 나도 앱이 조용히 꺼지지 않고 원인을 화면에 보여 줍니다. 전역 오류 핸들러(`lib/crash-log.ts`)는 오류를 기기에 남기고, 설정 → **앱 진단**에서 확인할 수 있습니다. 시작 시점에 쓰지 않던 tRPC·react-query 프로바이더도 걷어냈습니다.
+
+## 화면 테마
+
+설정 → **화면 테마**(기기 설정 / 라이트 / 다크)와 **색상 테마**(상쾌한 민트 · 맑은 블루 · 보라)를 따로 고를 수 있습니다. 선택은 기기에 저장되고, 모든 화면이 `useLingoPalette()` 색으로 그려집니다(색은 `lib/_core/theme.ts`).
+
+오늘 날짜는 `hooks/use-today.ts`가 1분마다 그리고 앱이 다시 앞으로 나올 때 확인하므로, 앱을 켜 둔 채 자정이 지나도 오늘의 레슨·연속 학습·요일 표시가 그날 날짜로 바뀝니다.
+
 ## Android 설치 파일(.apk)
 
 ```bash

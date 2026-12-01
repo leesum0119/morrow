@@ -62,6 +62,17 @@ const publicRuntime = {
   },
 };
 
+// 릴리즈(.apk)에서 R8이 지워 버리면 안 되는 클래스들.
+// Expo SDK 58은 릴리즈 빌드에서 R8(코드 축소)을 기본으로 켠다. R8은 리플렉션으로만
+// 만들어지는 생성자를 "쓰는 곳이 없다"고 보고 지우는데, 그 클래스가 앱 시작 시점에
+// 만들어지면 React Native가 뜨기도 전에 앱이 꺼진다(WorkManager/Room, 알림 저장소).
+// 아래 keep 규칙은 그 경우를 막는다.
+const androidProguardKeepRules = [
+  "-keep class * extends androidx.room.RoomDatabase { <init>(); }",
+  "-keep class * extends androidx.work.InputMerger { <init>(); }",
+  "-keep class expo.modules.notifications.** { *; }",
+].join("\n");
+
 const config: ExpoConfig = {
   name: env.appName,
   slug: env.appSlug,
@@ -88,7 +99,7 @@ const config: ExpoConfig = {
     },
     predictiveBackGestureEnabled: false,
     package: env.androidPackage,
-    permissions: ["POST_NOTIFICATIONS"],
+    versionCode: 2,
     intentFilters: [
       {
         action: "VIEW",
@@ -120,21 +131,14 @@ const config: ExpoConfig = {
       },
     ],
     [
-      "expo-video",
-      {
-        supportsBackgroundPlayback: true,
-        supportsPictureInPicture: true,
-      },
-    ],
-    [
       "expo-splash-screen",
       {
         image: "./assets/images/splash-icon.png",
         imageWidth: 200,
         resizeMode: "contain",
-        backgroundColor: "#ffffff",
+        backgroundColor: "#F5FCFA",
         dark: {
-          backgroundColor: "#000000",
+          backgroundColor: "#0C1614",
         },
       },
     ],
@@ -143,14 +147,24 @@ const config: ExpoConfig = {
       {
         android: {
           buildArchs: ["armeabi-v7a", "arm64-v8a"],
-          minSdkVersion: 24,
+          // Expo 모듈 v2는 안드로이드 7(API 24/25)에서 앱이 켜지자마자 죽는다
+          // (java.nio.file.Path 없음). 안드로이드 8.0(API 26)부터 지원한다.
+          minSdkVersion: 26,
+          // SDK 58은 릴리즈 빌드에서 R8(코드 축소)을 기본으로 켠다. R8이 리플렉션으로만
+          // 만들어지는 클래스를 지우면 React Native가 뜨기도 전에 앱이 꺼지므로 끈다.
+          // (안드로이드 앱 크기는 조금 커지지만, 그 대신 시작 실패를 막는다.)
+          enableMinifyInReleaseBuilds: false,
+          // 나중에 R8을 다시 켜더라도 최소한 이 클래스들은 남도록 keep 규칙을 넣어 둔다.
+          extraProguardRules: androidProguardKeepRules,
         },
       },
     ],
   ],
   experiments: {
     typedRoutes: true,
-    reactCompiler: true,
+    // React Compiler는 릴리즈 빌드에서 컴포넌트를 다시 써서 넣는 실험 기능이라,
+    // "켜자마자 꺼짐" 원인을 줄이기 위해 일단 끈다(필요하면 되살릴 수 있다).
+    reactCompiler: false,
   },
 };
 

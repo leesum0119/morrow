@@ -1,9 +1,9 @@
 import { MaterialIcons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
-import { palette, PrimaryButton } from "@/components/lingo-ui";
+import { PrimaryButton, useLingoPalette, type LingoPalette } from "@/components/lingo-ui";
 import { ScreenContainer } from "@/components/screen-container";
 import type { Language } from "@/constants/learning-data";
 import { useLearning } from "@/lib/learning-store";
@@ -12,6 +12,8 @@ import { describeAuthError, isSupabaseConfigured } from "@/lib/supabase";
 type Mode = "signin" | "signup";
 
 export default function LoginScreen() {
+  const colors = useLingoPalette();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const {
     profile,
     setName,
@@ -85,7 +87,7 @@ export default function LoginScreen() {
     <ScreenContainer containerClassName="bg-background" safeAreaClassName="bg-background">
       <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <View style={styles.logoMark}>
-          <MaterialIcons name="forum" size={34} color="#FFFFFF" />
+          <MaterialIcons name="forum" size={34} color={colors.onPrimary} />
         </View>
         <Text style={styles.brand}>Morrow</Text>
         <Text style={styles.title}>오늘의 한 문장을{`\n`}내일의 자신감으로</Text>
@@ -109,7 +111,7 @@ export default function LoginScreen() {
               value={email}
               onChangeText={setEmail}
               placeholder="you@example.com"
-              placeholderTextColor={palette.muted}
+              placeholderTextColor={colors.muted}
               style={styles.input}
               keyboardType="email-address"
               autoCapitalize="none"
@@ -124,7 +126,7 @@ export default function LoginScreen() {
               value={password}
               onChangeText={setPassword}
               placeholder="6자 이상"
-              placeholderTextColor={palette.muted}
+              placeholderTextColor={colors.muted}
               style={styles.input}
               secureTextEntry
               autoCapitalize="none"
@@ -136,14 +138,14 @@ export default function LoginScreen() {
 
             {error ? (
               <View style={styles.errorBox}>
-                <MaterialIcons name="error-outline" size={15} color={palette.coralDark} />
+                <MaterialIcons name="error-outline" size={15} color={colors.coralDark} />
                 <Text style={styles.errorText}>{error}</Text>
               </View>
             ) : null}
 
             {notice ? (
               <View style={styles.noticeBox}>
-                <MaterialIcons name="mark-email-read" size={15} color={palette.mintDark} />
+                <MaterialIcons name="mark-email-read" size={15} color={colors.mintDark} />
                 <Text style={styles.noticeText}>{notice}</Text>
               </View>
             ) : null}
@@ -154,11 +156,11 @@ export default function LoginScreen() {
               style={({ pressed }) => [styles.submitButton, pressed && styles.pressed, busy && styles.busy]}
             >
               {busy ? (
-                <ActivityIndicator color="#FFFFFF" size="small" />
+                <ActivityIndicator color={colors.onPrimary} size="small" />
               ) : (
                 <>
                   <Text style={styles.submitText}>{mode === "signin" ? "로그인" : "회원가입"}</Text>
-                  <MaterialIcons name={mode === "signin" ? "login" : "person-add"} size={18} color="#FFFFFF" />
+                  <MaterialIcons name={mode === "signin" ? "login" : "person-add"} size={18} color={colors.onPrimary} />
                 </>
               )}
             </Pressable>
@@ -171,7 +173,7 @@ export default function LoginScreen() {
           </View>
         ) : (
           <View style={styles.setupCard}>
-            <MaterialIcons name="cloud-off" size={20} color={palette.purple} />
+            <MaterialIcons name="cloud-off" size={20} color={colors.purple} />
             <Text style={styles.setupText}>
               서버 로그인은 아직 설정 전이에요. 지금은 학습 기록이 이 기기에만 저장되고, 게스트로 그대로 시작할 수 있어요.
             </Text>
@@ -190,7 +192,7 @@ export default function LoginScreen() {
             value={nameInput}
             onChangeText={setNameInput}
             placeholder="예: 수민"
-            placeholderTextColor={palette.muted}
+            placeholderTextColor={colors.muted}
             style={styles.input}
             maxLength={20}
             returnKeyType="done"
@@ -224,40 +226,41 @@ export default function LoginScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: LingoPalette) =>
+  StyleSheet.create({
   container: { flexGrow: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 24, paddingVertical: 32, maxWidth: 460, width: "100%", alignSelf: "center" },
-  logoMark: { width: 72, height: 72, borderRadius: 25, backgroundColor: palette.purple, alignItems: "center", justifyContent: "center", shadowColor: palette.purple, shadowOpacity: 0.24, shadowRadius: 18, shadowOffset: { width: 0, height: 9 }, elevation: 5 },
-  brand: { color: palette.purple, fontSize: 18, fontWeight: "900", marginTop: 14, letterSpacing: 0.5 },
-  title: { color: palette.ink, fontSize: 27, lineHeight: 34, fontWeight: "900", textAlign: "center", marginTop: 22 },
-  description: { color: palette.muted, fontSize: 13, lineHeight: 20, fontWeight: "600", textAlign: "center", maxWidth: 330, marginTop: 10 },
-  formCard: { alignSelf: "stretch", backgroundColor: palette.paper, borderWidth: 1, borderColor: palette.line, borderRadius: 22, padding: 18, marginTop: 20 },
-  tabRow: { flexDirection: "row", gap: 6, backgroundColor: palette.background, borderRadius: 14, padding: 4, marginBottom: 18 },
+  logoMark: { width: 72, height: 72, borderRadius: 25, backgroundColor: colors.purple, alignItems: "center", justifyContent: "center", shadowColor: colors.purple, shadowOpacity: 0.24, shadowRadius: 18, shadowOffset: { width: 0, height: 9 }, elevation: 5 },
+  brand: { color: colors.purple, fontSize: 18, fontWeight: "900", marginTop: 14, letterSpacing: 0.5 },
+  title: { color: colors.ink, fontSize: 27, lineHeight: 34, fontWeight: "900", textAlign: "center", marginTop: 22 },
+  description: { color: colors.muted, fontSize: 13, lineHeight: 20, fontWeight: "600", textAlign: "center", maxWidth: 330, marginTop: 10 },
+  formCard: { alignSelf: "stretch", backgroundColor: colors.paper, borderWidth: 1, borderColor: colors.line, borderRadius: 22, padding: 18, marginTop: 20 },
+  tabRow: { flexDirection: "row", gap: 6, backgroundColor: colors.background, borderRadius: 14, padding: 4, marginBottom: 18 },
   tab: { flex: 1, height: 38, borderRadius: 11, alignItems: "center", justifyContent: "center" },
-  tabActive: { backgroundColor: palette.purple },
-  tabText: { color: palette.muted, fontSize: 13, fontWeight: "800" },
-  tabTextActive: { color: "#FFFFFF" },
-  label: { color: palette.ink, fontSize: 13, fontWeight: "900", marginBottom: 8 },
-  input: { height: 48, borderRadius: 14, borderWidth: 1, borderColor: palette.line, backgroundColor: palette.background, paddingHorizontal: 14, color: palette.ink, fontSize: 15, fontWeight: "700" },
-  errorBox: { flexDirection: "row", alignItems: "flex-start", gap: 7, backgroundColor: palette.coral, borderRadius: 12, paddingVertical: 9, paddingHorizontal: 11, marginTop: 14 },
-  errorText: { flex: 1, color: palette.coralDark, fontSize: 12, lineHeight: 17, fontWeight: "700" },
-  noticeBox: { flexDirection: "row", alignItems: "flex-start", gap: 7, backgroundColor: palette.mint, borderRadius: 12, paddingVertical: 9, paddingHorizontal: 11, marginTop: 14 },
-  noticeText: { flex: 1, color: palette.mintDark, fontSize: 12, lineHeight: 17, fontWeight: "700" },
-  submitButton: { minHeight: 50, borderRadius: 16, backgroundColor: palette.purple, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingHorizontal: 20, marginTop: 16 },
-  submitText: { color: "#FFFFFF", fontSize: 15, fontWeight: "900" },
+  tabActive: { backgroundColor: colors.purple },
+  tabText: { color: colors.muted, fontSize: 13, fontWeight: "800" },
+  tabTextActive: { color: colors.onPrimary },
+  label: { color: colors.ink, fontSize: 13, fontWeight: "900", marginBottom: 8 },
+  input: { height: 48, borderRadius: 14, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.background, paddingHorizontal: 14, color: colors.ink, fontSize: 15, fontWeight: "700" },
+  errorBox: { flexDirection: "row", alignItems: "flex-start", gap: 7, backgroundColor: colors.coral, borderRadius: 12, paddingVertical: 9, paddingHorizontal: 11, marginTop: 14 },
+  errorText: { flex: 1, color: colors.coralDark, fontSize: 12, lineHeight: 17, fontWeight: "700" },
+  noticeBox: { flexDirection: "row", alignItems: "flex-start", gap: 7, backgroundColor: colors.mint, borderRadius: 12, paddingVertical: 9, paddingHorizontal: 11, marginTop: 14 },
+  noticeText: { flex: 1, color: colors.mintDark, fontSize: 12, lineHeight: 17, fontWeight: "700" },
+  submitButton: { minHeight: 50, borderRadius: 16, backgroundColor: colors.purple, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingHorizontal: 20, marginTop: 16 },
+  submitText: { color: colors.onPrimary, fontSize: 15, fontWeight: "900" },
   pressed: { opacity: 0.82 },
   busy: { opacity: 0.7 },
-  formHint: { color: palette.muted, fontSize: 11, lineHeight: 16, fontWeight: "600", marginTop: 12 },
-  setupCard: { alignSelf: "stretch", flexDirection: "row", alignItems: "flex-start", gap: 10, backgroundColor: palette.lavender, borderRadius: 18, padding: 15, marginTop: 20 },
-  setupText: { flex: 1, color: palette.purpleDark, fontSize: 12, lineHeight: 18, fontWeight: "700" },
+  formHint: { color: colors.muted, fontSize: 11, lineHeight: 16, fontWeight: "600", marginTop: 12 },
+  setupCard: { alignSelf: "stretch", flexDirection: "row", alignItems: "flex-start", gap: 10, backgroundColor: colors.lavender, borderRadius: 18, padding: 15, marginTop: 20 },
+  setupText: { flex: 1, color: colors.purpleDark, fontSize: 12, lineHeight: 18, fontWeight: "700" },
   dividerRow: { flexDirection: "row", alignItems: "center", gap: 10, alignSelf: "stretch", marginTop: 22 },
-  dividerLine: { flex: 1, height: 1, backgroundColor: palette.line },
-  dividerText: { color: palette.muted, fontSize: 11, fontWeight: "700" },
+  dividerLine: { flex: 1, height: 1, backgroundColor: colors.line },
+  dividerText: { color: colors.muted, fontSize: 11, fontWeight: "700" },
   langRow: { flexDirection: "row", gap: 10 },
-  langButton: { flex: 1, height: 48, borderRadius: 14, borderWidth: 1, borderColor: palette.line, backgroundColor: palette.background, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7 },
-  langButtonSelected: { backgroundColor: palette.lavender, borderColor: palette.purple },
+  langButton: { flex: 1, height: 48, borderRadius: 14, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.background, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7 },
+  langButtonSelected: { backgroundColor: colors.lavender, borderColor: colors.purple },
   langEmoji: { fontSize: 17 },
-  langText: { color: palette.muted, fontSize: 14, fontWeight: "800" },
-  langTextSelected: { color: palette.purpleDark },
+  langText: { color: colors.muted, fontSize: 14, fontWeight: "800" },
+  langTextSelected: { color: colors.purpleDark },
   loginButton: { alignSelf: "stretch", marginTop: 20 },
-  guestNote: { color: palette.muted, fontSize: 11, lineHeight: 16, fontWeight: "600", textAlign: "center", marginTop: 12, maxWidth: 320 },
+  guestNote: { color: colors.muted, fontSize: 11, lineHeight: 16, fontWeight: "600", textAlign: "center", marginTop: 12, maxWidth: 320 },
 });
