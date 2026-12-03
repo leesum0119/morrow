@@ -146,7 +146,7 @@ function renderOnb(){
   if(s===2){[].forEach.call($app.querySelectorAll(".lg"),function(b){b.onclick=function(){ui.tmp.lang=b.getAttribute("data-l");renderOnb()}});q("n2").onclick=function(){ui.tmp.lang=ui.tmp.lang||"en";ui.step=3;renderOnb()}}
   if(s===3){
     q("sw").onclick=function(){ui.tmp.mode=(ui.tmp.mode==="login"?"signup":"login");ui.err="";renderOnb()};
-    q("gst").onclick=function(){ui.tmp.email="";finishOnb("");if(!S.lvlDone){ui.tab="test";ui.test=startLevelTest(S.lang)}render()};
+    q("gst").onclick=function(){ui.tmp.email="";finishOnb("");if(!S.lvlDone){ui.tab="test"}render()};
     q("n3").onclick=function(){
       var em=q("em").value.trim().toLowerCase(),pw=q("pw").value;
       if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ui.err="이메일 형식을 확인해 주세요";return renderOnb()}
