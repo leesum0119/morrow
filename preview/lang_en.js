@@ -1,0 +1,17 @@
+LANGS.en={code:"en",name:"영어",native:"English",tts:"en-US",flag:"EN",roman:"",
+cards:{
+greet:[[W("Hello","안녕하세요","Hello, everyone.","여러분 안녕하세요."),W("Thank you","고맙습니다","Thank you for your help.","도와줘서 고마워요."),C("My name is Minji.","제 이름은 민지예요.","Nice to meet you.","만나서 반가워요.")],
+[C("How have you been?","그동안 어떻게 지냈어요?","I've been busy lately.","요즘 바빴어요."),C("Let me introduce myself.","제 소개를 할게요.","I'm a university student.","저는 대학생이에요."),W("pleasure","기쁨, 영광","It's my pleasure.","천만에요.")],
+[C("I'm looking forward to working with you.","함께 일하기를 기대해요.","Likewise.","저도요."),C("Allow me to introduce my colleague.","제 동료를 소개할게요.","This is Sarah.","이쪽은 세라예요."),W("acquaintance","지인","He's a business acquaintance.","그는 업무상 아는 사람이에요.")]],
+food:[[W("water","물","I'd like some water.","물 좀 주세요."),W("rice","밥, 쌀","I eat rice every day.","저는 매일 밥을 먹어요."),C("I'd like a coffee, please.","커피 한 잔 주세요.","With milk, please.","우유 넣어서요.")],
+[C("Can I see the menu?","메뉴판 볼 수 있을까요?","Sure, one moment.","네, 잠시만요."),C("I'm allergic to peanuts.","땅콩 알레르기가 있어요.","No peanuts, please.","땅콩은 빼 주세요."),W("bill","계산서","Could we have the bill?","계산서 주실래요?")],
+[C("What do you recommend?","추천하는 게 뭐예요?","I recommend the steak.","스테이크를 추천해요."),C("Is the service charge included?","서비스 요금이 포함인가요?","Yes, it's included.","네, 포함이에요."),W("appetizer","전채요리","We'll start with an appetizer.","전채요리로 시작할게요.")]],
+travel:[[W("station","역","Where is the station?","역이 어디예요?"),W("ticket","표","One ticket, please.","표 한 장 주세요."),C("Where is the bathroom?","화장실이 어디예요?","It's down the hall.","복도 끝에 있어요.")],
+[C("How do I get to the airport?","공항에는 어떻게 가요?","Take the subway.","지하철을 타세요."),C("I'd like to book a room.","방을 예약하고 싶어요.","For two nights.","이틀 밤이요."),W("luggage","짐","My luggage is heavy.","제 짐이 무거워요.")],
+[C("Is there a direct flight?","직항편이 있나요?","Yes, at eight o'clock.","네, 8시에 있어요."),C("My flight has been delayed.","제 비행기가 지연됐어요.","By one hour.","한 시간이요."),W("itinerary","여행 일정","Let's check the itinerary.","일정을 확인해 봐요.")]],
+daily:[[W("today","오늘","Today is sunny.","오늘은 맑아요."),W("friend","친구","He is my best friend.","그는 제 가장 친한 친구예요."),C("How much is this?","이거 얼마예요?","It's ten dollars.","10달러예요.")],
+[C("Do you have this in a larger size?","더 큰 사이즈 있나요?","Let me check.","확인해 볼게요."),C("I'll take it.","이걸로 할게요.","Will that be cash or card?","현금이세요, 카드세요?"),W("receipt","영수증","May I have the receipt?","영수증 받을 수 있을까요?")],
+[C("Could you give me a discount?","할인해 주실 수 있나요?","I can do ten percent.","10% 해 드릴게요."),C("I'd like to exchange this.","이걸 교환하고 싶어요.","It doesn't fit me.","저한테 안 맞아요."),W("refund","환불","I'd like a refund.","환불받고 싶어요.")]]},
+test:[T(1,"\"Hello\"의 뜻은?",["안녕하세요","감사합니다","미안합니다","잘 가요"],0),T(1,"\"I ___ a student.\"",["am","is","are","be"],0),T(1,"\"apple\"의 뜻은?",["사과","포도","우유","의자"],0),
+T(2,"\"She ___ to school every day.\"",["go","goes","going","gone"],1),T(2,"\"Could you tell me where the station is?\"의 뜻은?",["역이 어디인지 알려 주실래요?","역까지 같이 갈래요?","역에서 뭐 해요?","역이 멀어요?"],0),T(2,"\"I have lived here ___ 2020.\"",["for","since","during","from"],1),
+T(3,"\"If it rains tomorrow, we ___ at home.\"",["will stay","stayed","would stay","staying"],0),T(3,"\"He suggested ___ early.\"",["to leave","leaving","leave","left"],1),T(3,"\"Hardly had he arrived ___ it began to rain.\"",["when","than","then","as"],0)]};
